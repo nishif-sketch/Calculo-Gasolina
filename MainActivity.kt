@@ -11,6 +11,7 @@ import android.text.TextWatcher
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -36,7 +37,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        montarTela()
+
+        try {
+            montarTela()
+        } catch (erro: Exception) {
+            mostrarErro(erro)
+        }
     }
 
     private fun montarTela() {
@@ -158,7 +164,7 @@ class MainActivity : Activity() {
         )
 
         val observacao = TextView(this).apply {
-            text = "Preencha as medições ANTES e DEPOIS. O total será calculado automaticamente."
+            text = "Preencha as medições ANTES e DEPOIS. O TOTAL será calculado automaticamente."
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(azul)
@@ -168,12 +174,20 @@ class MainActivity : Activity() {
         principal.addView(observacao)
 
         val scroll = ScrollView(this).apply {
-            addView(principal)
+            fillViewport = true
+            addView(
+                principal,
+                ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
 
         setContentView(scroll)
 
         val observador = object : TextWatcher {
+
             override fun beforeTextChanged(
                 s: CharSequence?,
                 start: Int,
@@ -222,13 +236,18 @@ class MainActivity : Activity() {
             setTextColor(Color.BLACK)
             setHintTextColor(Color.GRAY)
             gravity = Gravity.CENTER
+
             inputType = InputType.TYPE_CLASS_NUMBER or
-                InputType.TYPE_NUMBER_FLAG_DECIMAL
+                InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                InputType.TYPE_NUMBER_FLAG_SIGNED
+
             singleLine = true
+
             background = fundoArredondado(
                 Color.rgb(245, 249, 255),
                 12
             )
+
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
 
@@ -254,6 +273,8 @@ class MainActivity : Activity() {
     // Fórmula original da planilha Excel
     private fun formula(medicao: Double): Double? {
 
+        if (!medicao.isFinite()) return null
+
         if (medicao < 0.0 || medicao > 0.975) {
             return null
         }
@@ -275,10 +296,12 @@ class MainActivity : Activity() {
     private fun atualizarResultado() {
 
         val textoAntes = campoAntes.text.toString()
-            .trim().replace(",", ".")
+            .trim()
+            .replace(",", ".")
 
         val textoDepois = campoDepois.text.toString()
-            .trim().replace(",", ".")
+            .trim()
+            .replace(",", ".")
 
         val antes = if (textoAntes.isEmpty()) {
             0.0
@@ -319,6 +342,26 @@ class MainActivity : Activity() {
         resultadoTotal.text = formato.format(total)
     }
 
+    private fun mostrarErro(erro: Exception) {
+
+        val mensagem = TextView(this).apply {
+            text = "ERRO AO ABRIR O APLICATIVO\n\n" +
+                erro.toString() + "\n\n" +
+                erro.stackTraceToString()
+
+            textSize = 14f
+            setTextColor(Color.RED)
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+        }
+
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            addView(mensagem)
+        }
+
+        setContentView(scroll)
+    }
+
     private fun fundoArredondado(
         cor: Int,
         raio: Int
@@ -346,6 +389,8 @@ class MainActivity : Activity() {
     }
 
     private fun dp(valor: Int): Int {
-        return (valor * resources.displayMetrics.density).toInt()
+        return (
+            valor * resources.displayMetrics.density
+        ).toInt()
     }
 }
