@@ -11,6 +11,7 @@ import android.text.TextWatcher
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -19,48 +20,45 @@ import android.widget.TextView
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
-import kotlin.math.asin
 import kotlin.math.PI
+import kotlin.math.asin
 import kotlin.math.sqrt
 
 class MainActivity : Activity() {
 
     private lateinit var campoAntes: EditText
     private lateinit var campoDepois: EditText
-    private lateinit var resultadoTotal: TextView
+    private lateinit var resultado: TextView
+    private lateinit var mensagemErro: TextView
 
     private val azul = Color.rgb(5, 58, 125)
-    private val azulEscuro = Color.rgb(7, 45, 94)
-    private val azulClaro = Color.rgb(234, 241, 250)
+    private val azulClaro = Color.rgb(35, 105, 190)
     private val branco = Color.WHITE
-    private val cinza = Color.rgb(110, 125, 145)
+    private val cinza = Color.rgb(90, 100, 115)
+    private val vermelho = Color.rgb(190, 35, 35)
+
+    private val formato = DecimalFormat(
+        "#,##0.00",
+        DecimalFormatSymbols(Locale("pt", "BR"))
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        montarTela()
+        criarTela()
     }
 
-    private fun montarTela() {
-
-        val tela = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(azul)
-            setPadding(22, 24, 22, 24)
-        }
+    private fun criarTela() {
 
         val rolagem = ScrollView(this).apply {
+            setBackgroundColor(azul)
             isFillViewport = true
-            addView(tela)
         }
 
-        val icone = TextView(this).apply {
-            text = "⛽"
-            textSize = 42f
-            gravity = Gravity.CENTER
+        val principal = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(28), dp(20), dp(28))
         }
-
-        tela.addView(icone)
 
         val titulo = TextView(this).apply {
             text = "CÁLCULO GASOLINA"
@@ -68,103 +66,103 @@ class MainActivity : Activity() {
             setTextColor(branco)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(25))
         }
 
-        tela.addView(titulo)
-
-        val subtitulo = TextView(this).apply {
-            text = "SISTEMA DE MEDIÇÃO E CÁLCULO"
-            textSize = 11f
-            setTextColor(Color.rgb(215, 230, 250))
-            gravity = Gravity.CENTER
-            setPadding(0, 5, 0, 22)
-        }
-
-        tela.addView(subtitulo)
-
-        val painel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 24, 22, 22)
-            background = fundo(branco, 22)
-        }
-
-        tela.addView(
-            painel,
+        principal.addView(
+            titulo,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         )
 
-        val tituloMedicoes = TextView(this).apply {
-            text = "MEDIÇÕES"
-            textSize = 19f
-            setTextColor(azulEscuro)
+        val painel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(25), dp(20), dp(25))
+            background = fundo(branco, 22)
+            elevation = dp(5).toFloat()
+        }
+
+        val subtitulo = TextView(this).apply {
+            text = "CONTROLE DE VOLUME"
+            textSize = 17f
+            setTextColor(azul)
             typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
         }
 
-        painel.addView(tituloMedicoes)
+        painel.addView(subtitulo)
+        adicionarEspaco(painel, 25)
 
-        val linha = View(this).apply {
-            setBackgroundColor(Color.rgb(220, 228, 238))
-        }
-
-        val linhaParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 2
-        )
-        linhaParams.setMargins(0, 12, 0, 18)
-        painel.addView(linha, linhaParams)
-
+        painel.addView(rotulo("ANTES"))
         campoAntes = criarCampo("Informe a medição ANTES")
-        campoDepois = criarCampo("Informe a medição DEPOIS")
+        painel.addView(campoAntes)
 
-        adicionarCampo(painel, "ANTES", campoAntes)
-        adicionarCampo(painel, "DEPOIS", campoDepois)
+        adicionarEspaco(painel, 20)
+
+        painel.addView(rotulo("DEPOIS"))
+        campoDepois = criarCampo("Informe a medição DEPOIS")
+        painel.addView(campoDepois)
+
+        adicionarEspaco(painel, 25)
+
+        val tituloResultado = TextView(this).apply {
+            text = "RESULTADO TOTAL"
+            textSize = 17f
+            setTextColor(azul)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+        }
+
+        painel.addView(tituloResultado)
+        adicionarEspaco(painel, 10)
 
         val caixaResultado = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(15, 20, 15, 20)
-            background = fundo(azulClaro, 16)
+            setPadding(dp(12), dp(20), dp(12), dp(20))
+            background = fundo(Color.rgb(230, 240, 252), 15)
         }
 
-        val resultadoTitulo = TextView(this).apply {
-            text = "RESULTADO TOTAL"
-            textSize = 16f
-            setTextColor(azulEscuro)
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-        }
-
-        caixaResultado.addView(resultadoTitulo)
-
-        resultadoTotal = TextView(this).apply {
+        resultado = TextView(this).apply {
             text = "0,00"
             textSize = 34f
             setTextColor(azul)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setPadding(0, 10, 0, 5)
         }
 
-        caixaResultado.addView(resultadoTotal)
-
         val unidade = TextView(this).apply {
-            text = "ANTES - DEPOIS"
+            text = "VOLUME TOTAL"
             textSize = 12f
             setTextColor(cinza)
             gravity = Gravity.CENTER
         }
 
+        caixaResultado.addView(resultado)
         caixaResultado.addView(unidade)
 
-        val resultadoParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
+        painel.addView(
+            caixaResultado,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         )
-        resultadoParams.setMargins(0, 20, 0, 18)
 
-        painel.addView(caixaResultado, resultadoParams)
+        adicionarEspaco(painel, 12)
+
+        mensagemErro = TextView(this).apply {
+            text = ""
+            textSize = 13f
+            setTextColor(vermelho)
+            gravity = Gravity.CENTER
+        }
+
+        painel.addView(mensagemErro)
+
+        adicionarEspaco(painel, 20)
 
         val botaoLimpar = Button(this).apply {
             text = "LIMPAR CAMPOS"
@@ -172,29 +170,48 @@ class MainActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(branco)
             background = fundo(azul, 12)
+            backgroundTintList = null
             isAllCaps = false
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+            setOnClickListener {
+                campoAntes.text.clear()
+                campoDepois.text.clear()
+                mensagemErro.text = ""
+                resultado.text = "0,00"
+            }
         }
 
         painel.addView(
             botaoLimpar,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                55
+                LinearLayout.LayoutParams.WRAP_CONTENT
             )
         )
 
-        val rodape = TextView(this).apply {
-            text = "CÁLCULO AUTOMÁTICO\nMEDIÇÃO DE 0 A 0,975"
-            textSize = 11f
-            setTextColor(Color.rgb(215, 230, 250))
+        adicionarEspaco(painel, 15)
+
+        val informacao = TextView(this).apply {
+            text = "Digite as medições entre 0 e 0,975.\nO cálculo é atualizado automaticamente."
+            textSize = 12f
+            setTextColor(cinza)
             gravity = Gravity.CENTER
-            setPadding(0, 20, 0, 0)
         }
 
-        tela.addView(rodape)
+        painel.addView(informacao)
+
+        principal.addView(
+            painel,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+
+        rolagem.addView(principal)
+        setContentView(rolagem)
 
         val observador = object : TextWatcher {
-
             override fun beforeTextChanged(
                 s: CharSequence?,
                 start: Int,
@@ -208,7 +225,7 @@ class MainActivity : Activity() {
                 before: Int,
                 count: Int
             ) {
-                atualizarCalculo()
+                atualizarResultado()
             }
 
             override fun afterTextChanged(s: Editable?) {}
@@ -216,16 +233,6 @@ class MainActivity : Activity() {
 
         campoAntes.addTextChangedListener(observador)
         campoDepois.addTextChangedListener(observador)
-
-        botaoLimpar.setOnClickListener {
-            campoAntes.text.clear()
-            campoDepois.text.clear()
-            resultadoTotal.text = "0,00"
-            campoAntes.error = null
-            campoDepois.error = null
-        }
-
-        setContentView(rolagem)
     }
 
     private fun criarCampo(dica: String): EditText {
@@ -233,102 +240,67 @@ class MainActivity : Activity() {
         return EditText(this).apply {
             hint = dica
             textSize = 18f
-            setTextColor(azulEscuro)
-            setHintTextColor(Color.rgb(155, 165, 180))
+            setTextColor(Color.BLACK)
+            setHintTextColor(Color.GRAY)
+            gravity = Gravity.CENTER
+            isSingleLine = true
             inputType =
                 InputType.TYPE_CLASS_NUMBER or
                 InputType.TYPE_NUMBER_FLAG_DECIMAL
-            singleLine = true
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(14, 10, 14, 10)
+
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+
+            setPadding(dp(12), dp(12), dp(12), dp(12))
             background = fundo(
-                Color.rgb(248, 250, 253), 10,
-                Color.rgb(190, 205, 225)
+                Color.rgb(245, 247, 250),
+                12
             )
         }
     }
 
-    private fun adicionarCampo(
-        painel: LinearLayout,
-        nome: String,
-        campo: EditText
-    ) {
-
-        val rotulo = TextView(this).apply {
-            text = nome
-            textSize = 15f
-            setTextColor(azulEscuro)
+    private fun rotulo(texto: String): TextView {
+        return TextView(this).apply {
+            text = texto
+            textSize = 16f
+            setTextColor(azul)
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 12, 0, 5)
+            gravity = Gravity.START
         }
+    }
 
-        painel.addView(rotulo)
-
-        painel.addView(
-            campo,
+    private fun adicionarEspaco(
+        layout: LinearLayout,
+        altura: Int
+    ) {
+        val espaco = View(this)
+        layout.addView(
+            espaco,
             LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                58
+                1,
+                dp(altura)
             )
         )
     }
 
-    private fun atualizarCalculo() {
-
-        campoAntes.error = null
-        campoDepois.error = null
-
-        val textoAntes = campoAntes.text.toString().trim()
-        val textoDepois = campoDepois.text.toString().trim()
-
-        val antes = converterEntrada(textoAntes)
-        val depois = converterEntrada(textoDepois)
-
-        if (antes == null) {
-            campoAntes.error = "Digite um valor entre 0 e 0,975"
-            resultadoTotal.text = "—"
-            return
+    private fun fundo(
+        cor: Int,
+        raio: Int
+    ): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(cor)
+            cornerRadius = dp(raio).toFloat()
         }
-
-        if (depois == null) {
-            campoDepois.error = "Digite um valor entre 0 e 0,975"
-            resultadoTotal.text = "—"
-            return
-        }
-
-        // Somente DEPOIS preenchido: total zero.
-        // ANTES preenchido: ANTES menos DEPOIS.
-        val total = if (textoAntes.isNotEmpty()) {
-            val volumeAntes = formula(antes)
-            val volumeDepois = formula(depois)
-
-            volumeAntes - volumeDepois
-        } else {
-            0.0
-        }
-
-        val simbolos = DecimalFormatSymbols(Locale("pt", "BR"))
-        val formato = DecimalFormat("#,##0.00", simbolos)
-
-        resultadoTotal.text = formato.format(total)
     }
 
-    private fun converterEntrada(texto: String): Double? {
-
-        if (texto.isEmpty()) return 0.0
-
-        val normalizado = texto.replace(",", ".")
-        val valor = normalizado.toDoubleOrNull() ?: return null
-
-        if (!valor.isFinite()) return null
-        if (valor < 0.0 || valor > 0.975) return null
-
-        return valor
+    private fun dp(valor: Int): Int {
+        return (valor * resources.displayMetrics.density).toInt()
     }
 
+    // Fórmula original da planilha Excel
     private fun formula(medicao: Double): Double {
 
         val x = 2.0 * medicao / 0.975
+
         val raiz = sqrt(x * (2.0 - x))
 
         val calculo =
@@ -337,22 +309,71 @@ class MainActivity : Activity() {
             (x - 1.0) * raiz
 
         return (
-            3.07 * 0.975 * 0.975 / 4.0 * calculo
+            3.07 *
+            0.975 *
+            0.975 /
+            4.0 *
+            calculo
         ) * 1000.0
     }
 
-    private fun fundo(
-        cor: Int,
-        raio: Int,
-        borda: Int? = null
-    ): GradientDrawable {
+    private fun atualizarResultado() {
 
-        return GradientDrawable().apply {
-            setColor(cor)
-            cornerRadius = raio * resources.displayMetrics.density
-            if (borda != null) {
-                setStroke(1, borda)
-            }
+        val textoAntes = campoAntes.text.toString()
+            .trim()
+            .replace(",", ".")
+
+        val textoDepois = campoDepois.text.toString()
+            .trim()
+            .replace(",", ".")
+
+        mensagemErro.text = ""
+
+        val antes: Double? = if (textoAntes.isEmpty()) {
+            null
+        } else {
+            textoAntes.toDoubleOrNull()
         }
+
+        val depois: Double? = if (textoDepois.isEmpty()) {
+            null
+        } else {
+            textoDepois.toDoubleOrNull()
+        }
+
+        if (textoAntes.isNotEmpty() && antes == null) {
+            mensagemErro.text = "Valor inválido no campo ANTES."
+            resultado.text = "0,00"
+            return
+        }
+
+        if (textoDepois.isNotEmpty() && depois == null) {
+            mensagemErro.text = "Valor inválido no campo DEPOIS."
+            resultado.text = "0,00"
+            return
+        }
+
+        if (antes != null && (antes < 0.0 || antes > 0.975)) {
+            mensagemErro.text = "ANTES deve estar entre 0 e 0,975."
+            resultado.text = "0,00"
+            return
+        }
+
+        if (depois != null && (depois < 0.0 || depois > 0.975)) {
+            mensagemErro.text = "DEPOIS deve estar entre 0 e 0,975."
+            resultado.text = "0,00"
+            return
+        }
+
+        val total = if (antes != null) {
+            val volumeAntes = formula(antes)
+            val volumeDepois = depois?.let { formula(it) } ?: 0.0
+
+            volumeAntes - volumeDepois
+        } else {
+            0.0
+        }
+
+        resultado.text = formato.format(total)
     }
 }
