@@ -26,10 +26,27 @@ jobs:
         with:
           gradle-version: 8.9
 
+      - name: Verificar AndroidManifest
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          arquivo = "app/src/main/AndroidManifest.xml"
+
+          try:
+              ET.parse(arquivo)
+              print("AndroidManifest.xml válido!")
+          except Exception as erro:
+              print("ERRO NO ANDROIDMANIFEST:")
+              print(erro)
+              raise
+          PY
+
       - name: Compilar aplicativo
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace --info
 
       - name: Disponibilizar APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Calculo-Gasolina-APK
