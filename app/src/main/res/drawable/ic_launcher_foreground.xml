@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Fuel dispenser -->
+    <path android:fillColor="#F4F8FF" android:pathData="M16,25 L37,25 Q41,25 41,29 L41,73 L13,73 L13,29 Q13,25 16,25 Z M18,31 L36,31 L36,43 L18,43 Z M17,73 L38,73 L38,78 L17,78 Z"/>
+    <path android:fillColor="#F4F8FF" android:pathData="M39,34 L46,40 L46,52 L51,52 L51,57 L42,57 L42,42 L37,38 Z"/>
+    <!-- Calculator body -->
+    <path android:fillColor="#172B48" android:pathData="M54,49 Q54,45 58,45 L91,45 Q95,45 95,49 L95,83 Q95,87 91,87 L58,87 Q54,87 54,83 Z"/>
+    <path android:fillColor="#A9E7B0" android:pathData="M60,51 L89,51 Q91,51 91,53 L91,59 L58,59 L58,53 Q58,51 60,51 Z"/>
+    <path android:fillColor="#536985" android:pathData="M59,63 L68,63 L68,70 L59,70 Z M72,63 L81,63 L81,70 L72,70 Z M85,63 L92,63 L92,70 L85,70 Z M59,73 L68,73 L68,81 L59,81 Z M72,73 L81,73 L81,81 L72,81 Z"/>
+    <path android:fillColor="#FF9F19" android:pathData="M85,73 L92,73 L92,81 L85,81 Z"/>
+    <!-- Red fuel nozzle and hose -->
+    <path android:fillColor="#111D31" android:pathData="M8,88 C17,83 22,77 28,67 L42,46 L49,50 L35,73 C28,85 20,91 8,96 Z"/>
+    <path android:fillColor="#E32624" android:pathData="M24,67 L39,43 Q42,39 47,42 L57,48 Q60,50 57,54 L45,74 Q42,79 37,76 L26,72 Q22,71 24,67 Z"/>
+    <path android:fillColor="#F5F7FC" android:pathData="M48,44 L57,30 Q59,27 63,29 L68,32 L59,49 L54,52 Z"/>
+    <path android:fillColor="#AAB8C9" android:pathData="M57,30 L62,22 Q64,19 68,21 L73,24 L68,32 L63,29 Z"/>
+    <path android:fillColor="#DCE6F2" android:pathData="M68,21 L86,13 Q90,12 92,16 L93,20 L73,29 L68,26 Z"/>
+    <!-- Golden fuel drop -->
+    <path android:fillColor="#FFD52A" android:pathData="M91,27 C91,27 84,37 84,42 C84,47 88,50 92,50 C97,50 100,46 100,42 C100,37 91,27 91,27 Z"/>
+    <path android:fillColor="#FFF2A0" android:pathData="M89,40 C89,37 91,34 92,33 C89,39 89,42 91,44 C92,46 94,46 96,45 C94,49 88,47 89,40 Z"/>
+</vector>
